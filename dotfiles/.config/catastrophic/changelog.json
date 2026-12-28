@@ -1,5 +1,22 @@
 [
     {
+        "version": "2.26.2",
+        "date": "2026-12-27",
+        "title": "Bug fixes",
+        "notes": [
+            "Notifications with a set display time now close on time instead of staying for many minutes",
+            "Super+Shift+A turns animations off and on again",
+            "Text extraction no longer crashes or asks for a language when only one is installed",
+            "Wallpaper effects are no longer applied again at every login, and animated GIF wallpapers work on the lock screen",
+            "Switching between light and dark keeps your chosen theme color",
+            "The lock screen no longer shows an empty battery on desktop PCs",
+            "The battery popout says when a plugged-in battery is not charging",
+            "Updates from the AUR are counted and installed when both yay and paru are present",
+            "File finder, screenshots and wallpaper folders handle names with spaces",
+            "The installer reports failed copies instead of saying it succeeded, and finishes default app setup after an interrupted install"
+        ]
+    },
+    {
         "version": "2.26.1",
         "date": "2026-11-07",
         "title": "White prompt arrow",

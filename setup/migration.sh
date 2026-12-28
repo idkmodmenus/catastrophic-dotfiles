@@ -4,7 +4,7 @@ AUTHOR_HOME="/home/nyx"
 if [ "$HOME" != "$AUTHOR_HOME" ] && [ -d "$FINAL_TARGET" ]; then
     info "Adjusting home paths for $HOME..."
     grep -rIl --exclude-dir=.git "$AUTHOR_HOME" "$FINAL_TARGET" 2> /dev/null \
-        | xargs -r -d '\n' sed -i "s|$AUTHOR_HOME|$HOME|g"
+        | xargs -r -d '\n' sed -i -E "s#$AUTHOR_HOME([^A-Za-z0-9_.-]|\$)#$HOME\1#g"
 fi
 
 DEFAULT_APPS_FILE="$HOME/.cache/catastrophic-default-apps"
@@ -13,7 +13,8 @@ if [ -f "$DEFAULT_APPS_FILE" ] && [ -d "$FINAL_TARGET/.config/catastrophic/setti
     while IFS='=' read -r category cmd; do
         [ -n "$cmd" ] || continue
         case "$category" in
-            terminal)    printf '%s' "$cmd" > "$settings/terminal.sh" ;;
+            terminal)
+                [ "$cmd" = "$(awk 'NR == 1 { print $1 }' "$settings/terminal.sh" 2> /dev/null)" ] || printf '%s' "$cmd" > "$settings/terminal.sh" ;;
             browser)     printf '%s' "$cmd" > "$settings/browser.sh" ;;
             filemanager)
                 case "$cmd" in
@@ -23,6 +24,8 @@ if [ -f "$DEFAULT_APPS_FILE" ] && [ -d "$FINAL_TARGET/.config/catastrophic/setti
             editor)      printf '#!/bin/bash\n%s "$@"\n' "$cmd" > "$settings/editor.sh" ;;
         esac
     done < "$DEFAULT_APPS_FILE"
+    mkdir -p "$HOME/.cache/catastrophic-applied"
+    echo "done" > "$HOME/.cache/catastrophic-applied/default-apps"
     info "Default apps set from what is installed."
 fi
 

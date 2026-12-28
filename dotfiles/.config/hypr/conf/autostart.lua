@@ -4,7 +4,7 @@ hl.on("hyprland.start", function ()
     local wallpaper_app = "quickshell"
     local f = io.open(HOME .. "/.config/catastrophic/settings/wallpaper-app", "r")
     if f then
-        wallpaper_app = f:read("*l"):match("^%s*(.-)%s*$")
+        wallpaper_app = (f:read("*l") or "quickshell"):match("^%s*(.-)%s*$")
         f:close()
     end
 

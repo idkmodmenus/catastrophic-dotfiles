@@ -31,13 +31,17 @@ _checkCommandExists() {
 
 check_deps
 
+OCR_LANGUAGE=""
+OCR_LANGUAGE_LIST=""
 if [[ $(_checkCommandExists "pacman") == 0 ]]; then
-    OCR_LANGUAGE_LIST="$(pacman -Qq | grep -iE "tesseract-(ocr|data|langpack)*-" | awk -F '-' '{print $NF}')"
+    OCR_LANGUAGE_LIST="$(pacman -Qq | grep -iE "tesseract-(ocr|data|langpack)*-" | awk -F '-' '{print $NF}' || true)"
 elif [[ $(_checkCommandExists "dnf") == 0 ]]; then
-    OCR_LANGUAGE_LIST="$(dnf list --installed | grep -iE "tesseract-(ocr|data|langpack)*-" | awk -F '-' '{print $NF}')"
+    OCR_LANGUAGE_LIST="$(dnf list --installed | grep -iE "tesseract-(ocr|data|langpack)*-" | awk -F '-' '{print $NF}' || true)"
 else
-    OCR_LANGUAGE_LIST="$(zypper se -i | grep -iE "tesseract-(ocr|data|langpack)*-" | awk -F '-' '{print $NF}')"
+    OCR_LANGUAGE_LIST="$(zypper se -i | grep -iE "tesseract-(ocr|data|langpack)*-" | awk -F '-' '{print $NF}' || true)"
 fi
+
+OCR_LANGUAGE_LIST="$(grep -vxE 'osd|data' <<<"$OCR_LANGUAGE_LIST" || true)"
 
 argc() { echo $#; }
 rofi_cmd() {
@@ -47,6 +51,8 @@ rofi_cmd() {
 if [ "$(argc $OCR_LANGUAGE_LIST)" -gt 1 ]; then
     OCR_LANGUAGE=$(echo -e "$OCR_LANGUAGE_LIST" | rofi_cmd)
     sleep 0.5 || true
+else
+    OCR_LANGUAGE="$OCR_LANGUAGE_LIST"
 fi
 
 if [ -z "$OCR_LANGUAGE" ]; then

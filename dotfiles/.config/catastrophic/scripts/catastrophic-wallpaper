@@ -52,12 +52,15 @@ send_notification() {
 }
 
 apply_effect() {
-    [ -f "$SETTINGS_WALLPAPER_EFFECT" ] || return
-    EFFECT=$(cat "$SETTINGS_WALLPAPER_EFFECT")
-    [ "$EFFECT" = "off" ] && return
+    [ -n "$EFFECT" ] || EFFECT=$(cat "$SETTINGS_WALLPAPER_EFFECT" 2> /dev/null)
+    [ -z "$EFFECT" ] || [ "$EFFECT" = "off" ] && return
+    if [ ! -f "$HOME/.config/hypr/effects/wallpaper/$EFFECT" ]; then
+        warn "Unknown wallpaper effect: $EFFECT"
+        return
+    fi
     info "Applying wallpaper effect: $EFFECT"
     local cached="$CACHE_FOLDER/$EFFECT-$(basename "$IMAGE_PATH")"
-    [ ! -f "$cached" ] && cp "$IMAGE_PATH" "$cached"
+    cp "$IMAGE_PATH" "$cached"
     IMAGE_PATH="$cached"
     source "$HOME/.config/hypr/effects/wallpaper/$EFFECT"
 }
@@ -195,12 +198,12 @@ reload_swaync() {
 }
 
 generate_image_variants() {
-    magick "$IMAGE_PATH" -resize 75% "$BLURRED_WALLPAPER"
+    magick "${IMAGE_PATH}[0]" -resize 75% "$BLURRED_WALLPAPER"
     if [ "$BLUR" != "0x0" ]; then
         magick "$BLURRED_WALLPAPER" -blur "$BLUR" "$BLURRED_WALLPAPER"
     fi
     info "Blurred wallpaper created"
-    magick "$IMAGE_PATH" -gravity Center -extent 1:1 "$SQUARE_WALLPAPER"
+    magick "${IMAGE_PATH}[0]" -gravity Center -extent 1:1 "$SQUARE_WALLPAPER"
     info "Square wallpaper created"
     echo "* { current-image: url(\"$BLURRED_WALLPAPER\", height); }" > "$RASI_FILE"
     info "Rasi file updated"
@@ -266,7 +269,7 @@ echo "$IMAGE_PATH" > "$CACHE_FILE"
 info "Cache updated: $IMAGE_PATH"
 
 apply_effect
-wait_for_awww
+[ "$SKIP_WALLPAPER" = true ] || wait_for_awww
 set_wallpaper
 if "$SKIP_THEMING"; then
     info "Updating theming skipped"

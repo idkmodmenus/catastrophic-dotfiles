@@ -20,14 +20,6 @@ apply_theme() {
         return 1
     fi
 
-    if [ -f $HOME/.cargo/bin/matugen ]; then
-        MATUGEN_BIN="$HOME/.cargo/bin/matugen"
-    elif [ -f $HOME/.local/bin/matugen ]; then
-        MATUGEN_BIN="$HOME/.local/bin/matugen"
-    else
-        MATUGEN_BIN="matugen"
-    fi
-
     THEME_PREF=$(grep -E '^gtk-application-prefer-dark-theme=' "$SETTINGS_FILE" | awk -F'=' '{print $2}')
 
     if [ -z "$THEME_PREF" ]; then
@@ -35,32 +27,17 @@ apply_theme() {
         return 0
     fi
 
-    if [[ "$THEME_PREF" == "1" || "$THEME_PREF" == "true" ]]; then
-        echo "Detected dark theme preference (gtk-application-prefer-dark-theme=1/true). Applying dark matugen theme..."
-        $MATUGEN_BIN image "$(cat ~/.cache/catastrophic/hyprland-dotfiles/current_wallpaper)" --source-color-index 0 -m "dark"
-
-        qs ipc call theme-manager reload
-        echo "Quickshell Theme updated"
-
-        qs -p $HOME/.local/share/catastrophic-dotfiles-settings/quickshell ipc call theme-manager reload
-        echo "Catastrophic Dotfiles Settings Theme updated"
-
-        $HOME/.config/hypr/scripts/gtk.sh &
-
-        pgrep -x swaync >/dev/null && swaync-client -rs || true
-    elif [[ "$THEME_PREF" == "0" || "$THEME_PREF" == "false" ]]; then
-        echo "Detected light theme preference (gtk-application-prefer-dark-theme=0/false). Applying light matugen theme..."
-        $MATUGEN_BIN image "$(cat ~/.cache/catastrophic/hyprland-dotfiles/current_wallpaper)" --source-color-index 0 -m "light"
-
-        qs ipc call theme-manager reload
-        echo "Quickshell Theme updated"
-
-        $HOME/.config/hypr/scripts/gtk.sh &
-
-        pgrep -x swaync >/dev/null && swaync-client -rs || true
-    else
-        echo "Warning: Unexpected value for gtk-application-prefer-dark-theme: $THEME_PREF. Expected 0/1/true/false. Skipping theme application."
-    fi
+    case "$THEME_PREF" in
+        0|1|true|false)
+            echo "Applying theme (gtk-application-prefer-dark-theme=$THEME_PREF)..."
+            "$HOME/.config/catastrophic/scripts/catastrophic-wallpaper" \
+                "$(cat "$HOME/.cache/catastrophic/hyprland-dotfiles/current_wallpaper")" --skip-wallpaper
+            "$HOME/.config/hypr/scripts/gtk.sh" &
+            ;;
+        *)
+            echo "Warning: Unexpected value for gtk-application-prefer-dark-theme: $THEME_PREF. Expected 0/1/true/false. Skipping theme application."
+            ;;
+    esac
 }
 
 inotifywait -m -q -e close_write,moved_to "$SETTINGS_DIR" | while read -r dir events filename; do

@@ -39,6 +39,17 @@ cleanup() {
 }
 trap cleanup EXIT
 
+show_help() {
+    echo "Usage: install.sh [options]"
+    echo
+    echo "Installs or updates Catastrophic Shell on Arch Linux and CachyOS."
+    echo
+    echo "  -y, --yes      Skip the start screen and keep all existing settings"
+    echo "      --dry-run  Show what would be installed and change nothing"
+    echo "      --verbose  Show the output of package installs"
+    echo "  -h, --help     Show this help"
+}
+
 show_summary() {
     local new_ver old_ver mode gpus="" v ram arch_n aur_n missing_n de
     new_ver="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$SRC/catastrophic.dotinst" | head -n 1 || true)"
@@ -97,7 +108,7 @@ while [ $# -gt 0 ]; do
         --yes|-y)   YES=1 ;;
         --dry-run)  DRY_RUN=1 ;;
         --verbose)  VERBOSE=1 ;;
-        --help|-h)  sed -n '3,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --help|-h)  show_help; exit 0 ;;
         *) die "Unknown option: $1 (try --help)" ;;
     esac
     shift

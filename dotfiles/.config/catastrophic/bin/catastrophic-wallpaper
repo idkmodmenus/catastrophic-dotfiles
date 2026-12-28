@@ -5,7 +5,7 @@ SEARCH_PATH="$HOME/Pictures/wallpapers"
 if [ -f ~/.config/catastrophic/settings/wallpaper-folder ]; then
     SEARCH_PATH=$(cat ~/.config/catastrophic/settings/wallpaper-folder)
 fi
-eval SEARCH_PATH="$SEARCH_PATH"
+eval "SEARCH_PATH=\"${SEARCH_PATH/#\~/$HOME}\""
 SEARCH_PATH="$(realpath "$SEARCH_PATH")" 
 
 LIST=$(find "$SEARCH_PATH" -maxdepth 5 -type f \( \

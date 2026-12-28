@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
 LIST=$(find -L . -maxdepth 4 -printf "%y %p\n" 2>/dev/null | awk '
-    $1 == "d" { print " " $2 }
-    $1 == "f" { print "󰈚 " $2 }
-    $1 == "l" { print " " $2 }
+    $1 == "d" { print " " substr($0, 3) }
+    $1 == "f" { print "󰈚 " substr($0, 3) }
+    $1 == "l" { print " " substr($0, 3) }
 ' | grep -v " \./$")
 
 SELECTED_RAW=$(echo "$LIST" | fzf \

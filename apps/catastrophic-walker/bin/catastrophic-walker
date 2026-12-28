@@ -195,9 +195,9 @@ remove() {
 
 update() {
     require_installed
-    if [ -d "$INSTALL_DIR/.git" ]; then
+    if git -C "$INSTALL_DIR" rev-parse --verify -q "@{upstream}" >/dev/null 2>&1; then
         info "Updating catastrophic-walker in $INSTALL_DIR"
-        git -C "$INSTALL_DIR" pull --ff-only --quiet || die "Could not update $INSTALL_DIR"
+        git -C "$INSTALL_DIR" pull --ff-only --quiet || info "Could not update $INSTALL_DIR, continuing with the installed copy"
     fi
     run_install --providers "$(manifest_get providers)" "$@"
 }

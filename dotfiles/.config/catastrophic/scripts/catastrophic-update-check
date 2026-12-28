@@ -112,7 +112,7 @@ NOTIFIED=""
 
 check_once() {
     local quiet="${1:-}" latest installed summary
-    enabled || { set_ok; return 0; }
+    [ "$MODE" = prompt ] || enabled || { set_ok; return 0; }
     latest="$(remote_commit)"
     [ -n "$latest" ] || return 2
     is_commit "$latest" || return 2
@@ -144,8 +144,10 @@ case "$MODE" in
         wait
         ;;
     prompt)
-        check_once quiet
-        if is_outdated; then
+        check_once quiet; rc=$?
+        if [ "$rc" -eq 2 ]; then
+            command -v notify-send > /dev/null 2>&1 && notify-send --app-name="Catastrophic Shell" "Could not check for updates" "Check your internet connection and try again."
+        elif is_outdated; then
             notify_and_act "$(sed -n 2p "$STATUS_FILE")" "$(sed -n 3p "$STATUS_FILE")"
         else
             command -v notify-send > /dev/null 2>&1 && notify-send --app-name="Catastrophic Shell" "Catastrophic Shell is up to date" "You have the latest version."

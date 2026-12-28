@@ -33,7 +33,7 @@ check_sddm_installed() {
 }
 
 check_sddm_active() {
-    systemctl is-active --quiet display-manager
+    systemctl is-enabled --quiet sddm 2>/dev/null
 }
 
 install_sddm() {
@@ -57,7 +57,7 @@ activate_sddm() {
 
     disable_other_dms
     
-    echo ":: Enabling SDDM Service..." && if sudo systemctl enable sddm; then
+    echo ":: Enabling SDDM Service..." && if sudo systemctl enable --force sddm; then
         echo ":: SDDM Service Enabled."
         echo ":: Please reboot your system to apply changes."
     else

@@ -10,8 +10,10 @@ if [ -f ~/.config/catastrophic/settings/screenshot-filename ]; then
     SAVE_FILENAME=$(cat ~/.config/catastrophic/settings/screenshot-filename)
 fi
 
-eval screenshot_folder="$SAVE_DIR"
-eval NAME="$SAVE_FILENAME"
+eval "screenshot_folder=\"${SAVE_DIR/#\~/$HOME}\""
+eval "NAME=\"$SAVE_FILENAME\""
+mkdir -p "$screenshot_folder"
+cd "$HOME" || exit 1
 
 image_format="png"
 extension="${NAME##*.}"
@@ -211,10 +213,10 @@ timer() {
 
 takescreenshot() {
     sleep 1
-    grimblast --notify "$option_chosen" --filetype "$image_format" "$option_type_screenshot" $NAME
-    if [ -f $HOME/$NAME ]; then
-        if [ -d $screenshot_folder ]; then
-            mv $HOME/$NAME $screenshot_folder/
+    grimblast --notify "$option_chosen" --filetype "$image_format" "$option_type_screenshot" "$NAME"
+    if [ -f "$HOME/$NAME" ]; then
+        if [ -d "$screenshot_folder" ]; then
+            mv "$HOME/$NAME" "$screenshot_folder/"
         fi
     fi
 }
@@ -223,10 +225,10 @@ takescreenshot_timer() {
     sleep 1
     timer
     sleep 1
-    grimblast --notify "$option_chosen" --filetype "$image_format" "$option_type_screenshot" $NAME
-    if [ -f $HOME/$NAME ]; then
-        if [ -d $screenshot_folder ]; then
-            mv $HOME/$NAME $screenshot_folder/
+    grimblast --notify "$option_chosen" --filetype "$image_format" "$option_type_screenshot" "$NAME"
+    if [ -f "$HOME/$NAME" ]; then
+        if [ -d "$screenshot_folder" ]; then
+            mv "$HOME/$NAME" "$screenshot_folder/"
         fi
     fi
 }

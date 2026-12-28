@@ -46,6 +46,10 @@ SELECTED=$(echo "$LIST" | grep . | sort -u | fzf \
 
 if [ -n "$SELECTED" ]; then
     CMD=$(echo "$SELECTED" | cut -d'|' -f2 | xargs)
+    FILE=$(echo "$SELECTED" | awk -F' [|] ' '{ print $NF }')
+    if grep -qi '^Terminal=true' "$FILE" 2>/dev/null; then
+        CMD="$(cat "$HOME/.config/catastrophic/settings/terminal.sh") -e $CMD"
+    fi
     setsid $CMD >/dev/null 2>&1 &
     exit 0
 fi

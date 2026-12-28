@@ -359,7 +359,7 @@ PanelWindow {
                                 value: 50
 
                                 Process {
-                                    command: ["bash", "-c", "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2 * 100)}'"]
+                                    command: ["bash", "-c", "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2 * 100 + 0.5)}'"]
                                     running: root.isOpen
                                     stdout: StdioCollector {
                                         onStreamFinished: {

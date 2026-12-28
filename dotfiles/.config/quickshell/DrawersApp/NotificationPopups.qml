@@ -43,7 +43,7 @@ Scope {
 
                     Timer {
                         running: toast.notif?.urgency !== NotificationUrgency.Critical && !win.panelHovered
-                        interval: (toast.notif?.expireTimeout ?? 0) > 0 ? toast.notif.expireTimeout * 1000 : 6000
+                        interval: (toast.notif?.expireTimeout ?? 0) > 0 ? Math.max(1000, toast.notif.expireTimeout) : 6000
                         onTriggered: Notifs.hidePopup(toast.notif)
                     }
                 }

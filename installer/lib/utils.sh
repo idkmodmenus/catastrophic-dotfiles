@@ -114,7 +114,8 @@ copy_with_blacklist() {
     fi
 
     cd "$source" || return 1
-    find . -mindepth 1 | while read -r item; do
+    local copy_failed=0
+    while IFS= read -r item; do
         local rel_path="${item#./}"
         local target_path="$target/$rel_path"
         
@@ -141,9 +142,13 @@ copy_with_blacklist() {
                 && [ "${old_sum[$rel_path]}" = "$(sha256sum -- "$item" | cut -d' ' -f1)" ]; then
                 continue
             fi
-            cp -a "$item" "$target_path"
+            if ! cp -a "$item" "$target_path" 2> /dev/null && ! cp -a --remove-destination "$item" "$target_path"; then
+                error "  - Could not copy $rel_path"
+                copy_failed=1
+            fi
         fi
-    done
+    done < <(find . -mindepth 1)
+    return "$copy_failed"
 }
 
 remove_obsolete_paths() {
@@ -488,7 +493,9 @@ read_dotinst() {
     local working_dir=$(mktemp -d -t catastrophic-dots-XXXXXX)
     if [ -d "$git_url" ]; then
         info "Local repository detected. Copying source..."
-        cp -a "$git_url/." "$working_dir/"
+        if ! cp -a "$git_url/." "$working_dir/"; then
+            error "Failed to copy the source (is the disk full?)."; rm -rf "$working_dir"; return 1
+        fi
     else
         info "Remote repository detected. Cloning source..."
         local clone_cmd="git clone --depth=1"

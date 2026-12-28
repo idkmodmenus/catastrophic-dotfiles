@@ -1,4 +1,4 @@
-if status is-interactive
+if status is-interactive; and not test -f $HOME/.config/catastrophic/settings/hide-fastfetch
     function __fastfetch_redraw --on-signal WINCH
         clear
         fastfetch

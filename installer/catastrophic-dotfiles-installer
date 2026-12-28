@@ -93,7 +93,7 @@ info "Logfile: $LOG_FILE"
 
 check_dependencies
 
-RESULT=$(read_dotinst "$INSTALL_URL" "$DOTFILES_DIR" "$TEST_MODE")
+RESULT=$(read_dotinst "$INSTALL_URL" "$DOTFILES_DIR" "$TEST_MODE") || exit 1
 
 [ -z "$RESULT" ] && exit 0
 

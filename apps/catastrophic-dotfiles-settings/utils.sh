@@ -53,7 +53,7 @@ apply_setting() {
     local replacement="${match//\.\*/$value}"
 
     export AWK_MATCH="$match"
-    export AWK_REPLACE="$replacement"
+    export AWK_REPLACE="${replacement//&/\\&}"
     export AWK_CHECKPOINT="$checkpoint"
 
     if [[ "$mode" == "overwrite" ]]; then
@@ -69,7 +69,7 @@ apply_setting() {
             awk '{ 
                 if ($0 ~ ENVIRON["AWK_MATCH"]) sub(ENVIRON["AWK_MATCH"], ENVIRON["AWK_REPLACE"]); 
                 print 
-            }' "$file" > "${file}.tmp" && mv "${file}.tmp" "$file"
+            }' "$file" > "${file}.tmp" && cat "${file}.tmp" > "$file" && rm -f "${file}.tmp"
         fi
     elif [[ "$mode" == "replace with checkpoint" || -n "$checkpoint" ]]; then
         if [[ $DRY_RUN -eq 1 ]]; then
@@ -85,7 +85,7 @@ apply_setting() {
                     next 
                 }
                 { print }
-            ' "$file" > "${file}.tmp" && mv "${file}.tmp" "$file"
+            ' "$file" > "${file}.tmp" && cat "${file}.tmp" > "$file" && rm -f "${file}.tmp"
         fi
     fi
 }

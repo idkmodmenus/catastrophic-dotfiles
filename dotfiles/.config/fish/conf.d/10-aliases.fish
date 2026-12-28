@@ -41,6 +41,6 @@ alias gfo="git fetch origin"
 alias gcheck="git checkout"
 alias gcredential="git config credential.helper store"
 
-alias ascii='~/.config/catastrophic/scripts/figlet.sh'
+alias ascii='~/.config/catastrophic/scripts/catastrophic-ascii-header'
 
 alias update-grub='sudo grub-mkconfig -o /boot/grub/grub.cfg'

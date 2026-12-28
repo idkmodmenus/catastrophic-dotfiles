@@ -294,7 +294,7 @@ Item {
             readonly property real secs: device ? (UPower.onBattery ? device.timeToEmpty : device.timeToFull) : 0
 
             function duration(s: real): string {
-                const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60)
+                const t = Math.round(s / 60), h = Math.floor(t / 60), m = t % 60
                 return (h > 0 ? h + "h " : "") + m + "m"
             }
 
@@ -315,7 +315,8 @@ Item {
                 ColumnLayout {
                     spacing: 0
                     Text {
-                        text: UPower.onBattery ? "Discharging" : percent >= 99 ? "Fully charged" : "Charging"
+                        text: UPower.onBattery ? "Discharging" : percent >= 99 ? "Fully charged"
+                            : device?.state === UPowerDeviceState.Charging ? "Charging" : "Plugged in, not charging"
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
                         font.weight: Font.Medium

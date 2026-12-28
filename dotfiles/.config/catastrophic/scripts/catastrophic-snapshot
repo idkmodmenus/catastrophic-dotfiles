@@ -10,8 +10,8 @@ fi
 
 if command -v pacman &> /dev/null; then
     OS="Arch"
-    PKG_INST="pacman -S"
-    CHECK_CMD="pacman -Qs"
+    PKG_INST="sudo pacman -S"
+    CHECK_CMD="pacman -Q"
     GRUB_CFG="/boot/grub/grub.cfg"
 elif command -v dnf &> /dev/null; then
     OS="Fedora"

@@ -10,8 +10,8 @@ if [ -f ~/.config/catastrophic/settings/screenshot-filename ]; then
     SAVE_FILENAME=$(cat ~/.config/catastrophic/settings/screenshot-filename)
 fi
 
-eval screenshot_folder="$SAVE_DIR"
-eval filename="$SAVE_FILENAME"
+eval "screenshot_folder=\"${SAVE_DIR/#\~/$HOME}\""
+eval "filename=\"$SAVE_FILENAME\""
 path="$screenshot_folder/$filename"
 
 image_format="png"
@@ -26,7 +26,7 @@ case $extension in
         ;;
 esac
 
-mkdir -p "$SAVE_DIR"
+mkdir -p "$screenshot_folder"
 
 take_screenshot() {
     local mode=$1
