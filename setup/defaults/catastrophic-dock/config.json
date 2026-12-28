@@ -1,18 +1,20 @@
 {
-    "dock": {
-        "enabled": true,
-        "collapsible": true,
-        "reserveSpace": false,
-        "marginBottom": 0
-    },
-    "pill": {
-        "radius": 14,
-        "tabEdge": 10
-    },
-    "border": {
-        "width": 0
-    },
-    "opacity": {
-        "normal": 0.92
-    }
+  "dock": {
+    "enabled": false,
+    "collapsible": true,
+    "reserveSpace": false,
+    "marginBottom": 8
+  },
+  "pill": {
+    "radius": 28,
+    "tabEdge": 0
+  },
+  "border": {
+    "width": 1,
+    "colorTop": "#30ffffff",
+    "colorBottom": "#18ffffff"
+  },
+  "opacity": {
+    "normal": 0.8
+  }
 }

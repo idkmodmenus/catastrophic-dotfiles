@@ -121,9 +121,44 @@ if [ -n "$CLONE_PATH" ] && [ -d "$CLONE_PATH" ]; then
         fi
     fi
 
+    BLACKLIST_FILE="$PROFILE_CONFIG/blacklist"
+    MANIFEST_FILE="$PROFILE_CONFIG/manifest"
+    if [ -n "$SUBFOLDER" ] && [ "$SUBFOLDER" != "null" ]; then
+        SRC_DIR="$CLONE_PATH/$SUBFOLDER"
+    else
+        SRC_DIR="$CLONE_PATH"
+    fi
+    if [ ! -d "$SRC_DIR" ]; then
+        error "Source folder '$SRC_DIR' not found in cloned repository."
+        exit 1
+    fi
+
+    deploy_dotfiles() {
+        info "Checking for obsolete files..."
+        remove_obsolete_paths "$SRC_DIR" "$CLONE_PATH/setup/obsolete-paths"
+        prune_obsolete "$SRC_DIR" "$FINAL_TARGET" "$CLONE_PATH" "$MANIFEST_FILE"
+        ( copy_with_blacklist "$SRC_DIR" "$FINAL_TARGET" "$BLACKLIST_FILE" "$MANIFEST_FILE" ) || return 1
+        info "Successfully staged the $PROFILE_ID dotfiles."
+        deploy_symlinks "$FINAL_TARGET" "$DOTFILES_DIR" "$PROFILE_ID" "$BLACKLIST_FILE" || return 1
+        remove_dangling_links "$FINAL_TARGET"
+        write_manifest "$SRC_DIR" "$MANIFEST_FILE"
+        set_active_profile "$PROFILE_ID"
+        run_migration "$CLONE_PATH" "$PROFILE_ID"
+    }
+
+    DEPLOYED=0
+    if [ "$TEST_MODE" = false ] && [ ! -d "$FINAL_TARGET" ]; then
+        info "Fresh install: putting the dotfiles in place before the packages."
+        if deploy_dotfiles; then
+            DEPLOYED=1
+        else
+            warn "The dotfiles could not be put in place yet. Trying again after the packages."
+        fi
+    fi
+
     info "Repository prepared. Starting package setup..."
     run_setup_logic "$CLONE_PATH" "$PROFILE_ID"
-    
+
     if [ "$TEST_MODE" = true ]; then
         warn "Test Mode active: Skipping file staging and symlink creation."
         info "Setup logic completed successfully."
@@ -131,60 +166,42 @@ if [ -n "$CLONE_PATH" ] && [ -d "$CLONE_PATH" ]; then
         exit 0
     fi
 
-    BLACKLIST_FILE="$PROFILE_CONFIG/blacklist"
-
-    if [ -n "$SUBFOLDER" ] && [ "$SUBFOLDER" != "null" ]; then
-        SRC_DIR="$CLONE_PATH/$SUBFOLDER"
-    else
-        SRC_DIR="$CLONE_PATH"
-    fi
-
-    if [ -d "$SRC_DIR" ]; then
-        MANIFEST_FILE="$PROFILE_CONFIG/manifest"
-        info "Checking for obsolete files..."
-        remove_obsolete_paths "$SRC_DIR" "$CLONE_PATH/setup/obsolete-paths"
-        prune_obsolete "$SRC_DIR" "$FINAL_TARGET" "$CLONE_PATH" "$MANIFEST_FILE"
-
-        if copy_with_blacklist "$SRC_DIR" "$FINAL_TARGET" "$BLACKLIST_FILE" "$MANIFEST_FILE"; then
-            info "Successfully updated $PROFILE_ID dotfiles in sandbox."
-            
-            deploy_symlinks "$FINAL_TARGET" "$DOTFILES_DIR" "$PROFILE_ID" "$BLACKLIST_FILE"
-            remove_dangling_links "$FINAL_TARGET"
-            write_manifest "$SRC_DIR" "$MANIFEST_FILE"
-
-            set_active_profile "$PROFILE_ID"
-
-            run_migration "$CLONE_PATH" "$PROFILE_ID"
-
-            missing_core=()
-            for cmd in Hyprland qs uwsm; do command -v "$cmd" > /dev/null 2>&1 || missing_core+=("$cmd"); done
-            command -v kitty > /dev/null 2>&1 || command -v "$(head -n 1 "$HOME/.config/catastrophic/settings/terminal.sh" 2> /dev/null | awk '{print $1}')" > /dev/null 2>&1 || missing_core+=("a terminal")
-            if [ ${#missing_core[@]} -gt 0 ]; then
-                echo
-                echo "---------------------------------------------------"
-                error "The desktop is not ready yet: ${missing_core[*]} could not be installed."
-                error "This is usually a download problem. Run the same install command again;"
-                error "finished steps are skipped. Do not reboot into Hyprland until it succeeds."
-                info "You can find the logfile at: $LOG_FILE"
-                echo "---------------------------------------------------"
-                exit 1
-            fi
-
-            echo
-            echo "---------------------------------------------------"
-            info "Installation successful! Please reboot your system."
-            info "You can find the logfile at: $LOG_FILE"
-            echo "---------------------------------------------------"
-        else
-            echo
-            echo "----------------------------------------"
-            error "Failed to deploy dotfiles. Your previous setup is backed up in $DOTFILES_DIR/backups/."
-            info "You can find the logfile at: $LOG_FILE"
-            echo "----------------------------------------"
+    if { [ "$DEPLOYED" -eq 1 ] && run_migration "$CLONE_PATH" "$PROFILE_ID"; } || deploy_dotfiles; then
+        missing_core=()
+        for cmd in Hyprland qs uwsm; do command -v "$cmd" > /dev/null 2>&1 || missing_core+=("$cmd"); done
+        command -v kitty > /dev/null 2>&1 || command -v "$(head -n 1 "$HOME/.config/catastrophic/settings/terminal.sh" 2> /dev/null | awk '{print $1}')" > /dev/null 2>&1 || missing_core+=("a terminal")
+        broken_links=()
+        for name in hypr quickshell kitty fish catastrophic ohmyposh fastfetch matugen; do
+            is_blacklisted ".config/$name" "$BLACKLIST_FILE" && continue
+            [ "$(realpath -m "$HOME/.config/$name")" = "$(realpath -m "$FINAL_TARGET/.config/$name")" ] || broken_links+=("~/.config/$name")
+        done
+        if [ ${#broken_links[@]} -gt 0 ]; then
+            error "These folders do not point to the Catastrophic dotfiles: ${broken_links[*]}"
+            error "Run the same install command again. Log: $LOG_FILE"
             exit 1
         fi
+        if [ ${#missing_core[@]} -gt 0 ]; then
+            echo
+            echo "---------------------------------------------------"
+            error "The desktop is not ready yet: ${missing_core[*]} could not be installed."
+            error "This is usually a download problem. Run the same install command again;"
+            error "finished steps are skipped. Do not reboot into Hyprland until it succeeds."
+            info "You can find the logfile at: $LOG_FILE"
+            echo "---------------------------------------------------"
+            exit 1
+        fi
+
+        echo
+        echo "---------------------------------------------------"
+        info "Installation successful! Please reboot your system."
+        info "You can find the logfile at: $LOG_FILE"
+        echo "---------------------------------------------------"
     else
-        error "Source folder '$SRC_DIR' not found in cloned repository."
+        echo
+        echo "----------------------------------------"
+        error "Failed to deploy dotfiles. Your previous setup is backed up in $DOTFILES_DIR/backups/."
+        info "You can find the logfile at: $LOG_FILE"
+        echo "----------------------------------------"
         exit 1
     fi
 else

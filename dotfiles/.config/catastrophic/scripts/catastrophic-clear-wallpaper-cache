@@ -14,5 +14,5 @@ if [ -d $CACHE_FOLDER ]; then
     rm  -rf $CACHE_FOLDER
     mkdir -p $CACHE_FOLDER
     info "Restore Default Wallpaper"
-    $HOME/.config/catastrophic/scripts/catastrophic-wallpaper $HOME/.config/catastrophic/wallpapers/default.jpg
+    $HOME/.config/catastrophic/scripts/catastrophic-wallpaper $HOME/.config/catastrophic/wallpapers/mountain_range.jpg
 fi

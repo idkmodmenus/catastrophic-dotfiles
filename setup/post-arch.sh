@@ -48,6 +48,7 @@ for app in catastrophic-dock catastrophic-statusbar; do
     sum="$(sha256sum "$shipped" | cut -d' ' -f1)"
     [ "$(cat "$stamp" 2> /dev/null)" = "$sum" ] && continue
     mkdir -p "$(dirname "$cfg")" "$(dirname "$stamp")"
+    if [ -s "$stamp" ] && [ -s "$cfg" ]; then echo "$sum" > "$stamp"; continue; fi
     if [ -s "$cfg" ] && jq empty "$cfg" &> /dev/null; then
         cp -a "$cfg" "$cfg.bak" 2> /dev/null
         tmp="$(mktemp)"
@@ -70,7 +71,7 @@ if [ -f "$repo_path/setup/obsolete-packages" ]; then
     fi
 fi
 
-step 1 7 "AUR packages"
+step 1 8 "AUR packages"
 if [ -n "$AUR_HELPER" ] && [ -f "$repo_path/setup/dependencies/packages-aur" ]; then
     mapfile -t aur_pkgs < <(sed 's/#.*//' "$repo_path/setup/dependencies/packages-aur" | xargs -n1)
     aur_total=0; for pkg in "${aur_pkgs[@]}"; do [ -n "$pkg" ] && aur_total=$((aur_total + 1)); done
@@ -97,13 +98,13 @@ if [ -n "$AUR_HELPER" ] && [ -f "$repo_path/setup/dependencies/packages-aur" ]; 
     info "  ✓ $aur_total AUR packages: $aur_added installed, $aur_present already present, $aur_failed failed"
 fi
 
-step 2 7 "Firefox theme bridge"
+step 2 8 "Firefox theme bridge"
 if command -v pipx &> /dev/null && ! command -v pywalfox &> /dev/null; then
     run_logged --title "Installing pywalfox..." pipx install pywalfox \
         || POST_NOTES+=("pywalfox was not installed (pipx install pywalfox)")
 fi
 
-step 3 7 "Desktop apps (dock, power menu, launcher)"
+step 3 8 "Desktop apps (dock, power menu, launcher)"
 
 install_app() {
     local name=$1 dest="$SHARE_DIR/$1"
@@ -156,7 +157,19 @@ fi
 
 xdg-user-dirs-update 2> /dev/null || true
 
-step 4 7 "System services"
+step 4 8 "Terminal shell"
+fish_bin="$(command -v fish 2> /dev/null || true)"
+login_shell="$(getent passwd "$USER" | cut -d: -f7)"
+if [ -z "$fish_bin" ]; then
+    POST_NOTES+=("fish is not installed, so the terminal uses $login_shell")
+elif [ "$(basename "$login_shell")" = fish ]; then
+    info "  - fish is already your shell. Skipping."
+elif gum confirm "Use fish as your terminal shell, like the original setup (now: $(basename "$login_shell"))?"; then
+    sudo usermod -s "$fish_bin" "$USER" &>> "$LOG_FILE" && info "  ✓ fish is now your shell." \
+        || POST_NOTES+=("Could not switch the shell. Run: chsh -s $fish_bin")
+fi
+
+step 5 8 "System services"
 svc_todo=()
 for svc in NetworkManager bluetooth power-profiles-daemon; do
     systemctl list-unit-files "$svc.service" 2> /dev/null | grep -q "^$svc.service" || continue
@@ -186,7 +199,7 @@ if [ ${#svc_todo[@]} -gt 0 ] && gum confirm "$svc_question"; then
     [ ${#net_old[@]} -gt 0 ] && POST_NOTES+=("Wi-Fi: after rebooting, connect again from the Wi-Fi icon in the bar (NetworkManager does not know your old networks)")
 fi
 
-step 5 7 "Graphics driver"
+step 6 8 "Graphics driver"
 if lspci 2> /dev/null | grep -iE 'vga|3d' | grep -qi nvidia; then
     if pacman -Qq nvidia-utils &> /dev/null; then
         info "  - An NVIDIA driver is already installed. Skipping."
@@ -213,7 +226,7 @@ else
     info "  - No NVIDIA GPU detected. Skipping."
 fi
 
-step 6 7 "Login manager"
+step 7 8 "Login manager"
 if systemctl is-enabled --quiet sddm 2> /dev/null; then
     info "  - SDDM is already your login manager. Skipping."
 elif gum confirm "Use SDDM as your login manager (disables the current one, sudo)?"; then
@@ -224,7 +237,7 @@ if ! systemctl is-enabled --quiet display-manager.service 2> /dev/null; then
     POST_NOTES+=("No login screen is enabled. After rebooting, log in on the console and run: uwsm start hyprland.desktop")
 fi
 
-step 7 7 "Branding"
+step 8 8 "Branding"
 if [ -d "$BRAND_SRC" ]; then
     icon_todo=0
     cmp -s "$BRAND_SRC/mark.svg" /usr/share/icons/hicolor/scalable/apps/catastrophic.svg 2> /dev/null || icon_todo=1

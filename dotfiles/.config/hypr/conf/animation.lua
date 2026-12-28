@@ -1,2 +1,2 @@
-local name = "animations-fast.lua"
+local name = "animations-smooth.lua"
 load_variant(name,"animations")

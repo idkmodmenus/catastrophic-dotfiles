@@ -251,7 +251,17 @@ create_symlink() {
     fi
 
     info "  - Linking $target -> $source"
-    ln -s --relative "$source" "$target"
+    local staged="$target.catastrophic-new" try
+    rm -f "$staged"
+    ln -s --relative "$source" "$staged" || return 1
+    for try in 1 2 3 4 5; do
+        if mv -T "$staged" "$target" 2> /dev/null; then return 0; fi
+        mkdir -p "$backup_dir"
+        cp -a "$target" "$backup_dir/$(basename "$target").recreated-$try" && rm -rf "$target"
+    done
+    rm -f "$staged"
+    error "  - Could not link $target. Something keeps recreating it."
+    return 1
 }
 
 deploy_symlinks() {
@@ -259,6 +269,7 @@ deploy_symlinks() {
     local timestamp=$(date +%Y%m%d_%H%M%S)
     local backup_dir="$backup_root/backups/$id/$timestamp"
 
+    local link_failed=0
     info "Starting symlink deployment..."
     for item in "$source_dir"/* "$source_dir"/.*; do
         local name=$(basename "$item")
@@ -270,7 +281,7 @@ deploy_symlinks() {
             continue
         fi
 
-        create_symlink "$item" "$HOME/$name" "$backup_dir"
+        create_symlink "$item" "$HOME/$name" "$backup_dir" || link_failed=1
     done
 
     if [ -d "$source_dir/.config" ]; then
@@ -285,11 +296,12 @@ deploy_symlinks() {
                 continue
             fi
 
-            create_symlink "$item" "$HOME/.config/$name" "$backup_dir"
+            create_symlink "$item" "$HOME/.config/$name" "$backup_dir" || link_failed=1
         done
     fi
     info "Symlink deployment complete."
-    info "Backups are in $backup_dir"
+    [ -d "$backup_dir" ] && info "Backups are in $backup_dir"
+    return "$link_failed"
 }
 
 process_package_file() {
@@ -414,7 +426,7 @@ run_migration() {
     local repo_path=$1
     local profile_id=$2
     local migration="$repo_path/setup/migration.sh"
-    if [ -f $migration ]; then
+    if [ -f "$migration" ]; then
         info "Running migration script $migration for $profile_id..."
         source "$migration"
     fi

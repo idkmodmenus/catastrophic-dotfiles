@@ -31,8 +31,9 @@ again: steps that are done are skipped, and your previous setup was backed up in
    app, walker and elephant are not started at login; they start the first time you use them
    (see Memory use). The separate bottom dock is off by default, since the bar shows the apps.
 4. Copies the dotfiles to `~/.mydotfiles` and symlinks them into `~/.config`.
-   Anything it replaces is backed up first.
-5. Asks before each system-level change: services, login manager (SDDM),
+   Anything it replaces is backed up first. On a fresh install this happens before the packages,
+   so an install that stops partway still has the full setup in place.
+5. Asks before each system-level change: the terminal shell (fish), services, login manager (SDDM),
    NVIDIA driver, system icon and boot splash. `--yes` does not skip these.
 
 ## The shell

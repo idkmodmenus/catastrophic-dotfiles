@@ -1,5 +1,17 @@
 [
     {
+        "version": "2.26.3",
+        "date": "2026-12-28",
+        "title": "Installs that always bring the full desktop",
+        "notes": [
+            "On a fresh install the dotfiles are now put in place first, so stopping at a question or losing the connection no longer leaves a plain Hyprland",
+            "The installer checks that the desktop, terminal and shell folders are really linked before it says it succeeded",
+            "kitty, fish, eza, Firefox, Nautilus, the text editor and the calculator are always installed, and fish is offered as the terminal shell",
+            "New installs start with the mountain wallpaper and its colors, the clean terminal header, smooth animations and no bottom dock",
+            "CachyOS systems with noctalia-qs are offered the real quickshell"
+        ]
+    },
+    {
         "version": "2.26.2",
         "date": "2026-12-27",
         "title": "Bug fixes",

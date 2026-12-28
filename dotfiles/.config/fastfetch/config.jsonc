@@ -5,75 +5,51 @@
     "source": "~/.config/fastfetch/logo.png",
     "width": 18,
     "height": 7,
-    "padding": {
-      "top": 0,
-      "left": 2,
-      "right": 4
-    }
+    "padding": { "top": 0, "left": 2, "right": 3 }
+  },
+  "display": {
+    "separator": "",
+    "color": { "output": "white" },
+    "size": { "ndigits": 1 },
+    "percent": { "type": 1, "ndigits": 0 }
   },
   "modules": [
     {
       "type": "os",
-      "key": "{#90}╭─ {#34}󰣇  {#1;37}os    {#}",
-      "format": "{pretty-name} {#90}({version}){#}"
+      "key": "{#2;34}╭╴{#0;94}󰣇  {#90}os    {#}",
+      "format": "{name}"
     },
     {
       "type": "command",
-      "key": "{#90}├─ {#35}󰚩  {#1;37}catastrophic  {#}",
-      "text": "v=$( { sed -n 's/.*\"Version\": *\"\\([^\"]*\\)\".*/\\1/p' ~/.config/catastrophic/version.json; } 2>/dev/null ); if [ -n \"$v\" ]; then echo \"v$v\"; else echo n/a; fi",
+      "key": "{#2;34}├╴{#0;94}󰚩  {#90}dots  {#}",
+      "text": "v=$(sed -n 's/.*\"Version\": *\"\\([^\"]*\\)\".*/\\1/p' ~/.config/catastrophic/version.json 2>/dev/null); echo \"${v:-n/a}\"",
       "format": "Catastrophic Shell {#90}{result}{#}"
     },
     {
       "type": "wm",
-      "key": "{#90}├─ {#36}󰍹  {#1;37}wm    {#}",
-      "format": "{pretty-name} {#90}v{version}{#}"
+      "key": "{#2;34}├╴{#0;94}󰍹  {#90}wm    {#}",
+      "format": "{pretty-name} {#90}{version}{#}"
     },
     {
       "type": "command",
-      "key": "{#90}├─ {#34}󰆍  {#1;37}term  {#}",
-      "text": "v=$( { kitty --version | awk '{print $2}'; } 2>/dev/null ); if [ -n \"$v\" ]; then echo \"v$v\"; else echo n/a; fi",
+      "key": "{#2;34}├╴{#0;94}󰆍  {#90}term  {#}",
+      "text": "kitty --version 2>/dev/null | awk '{print $2}'",
       "format": "Kitty {#90}{result}{#}"
     },
     {
       "type": "cpu",
-      "key": "{#90}├─ {#35}󰻠  {#1;37}cpu   {#}",
-      "format": "{name} {#90}· {cores-physical}c/{cores-logical}t{#}"
+      "key": "{#2;34}├╴{#0;94}󰻠  {#90}cpu   {#}",
+      "format": "{name}"
     },
     {
       "type": "memory",
-      "key": "{#90}├─ {#36}󰍛  {#1;37}mem   {#}",
-      "format": "{percentage-bar} {used}{#90} / {total}{#}"
+      "key": "{#2;34}├╴{#0;94}󰍛  {#90}mem   {#}",
+      "format": "{used} {#90}/ {total} · {percentage}{#}"
     },
     {
       "type": "uptime",
-      "key": "{#90}╰─ {#34}󰅐  {#1;37}up    {#}",
+      "key": "{#2;34}╰╴{#0;94}󰅐  {#90}up    {#}",
       "format": "{?days}{days}d {?}{hours}h {minutes}m"
-    },
-    "break",
-    {
-      "type": "colors",
-      "symbol": "circle",
-      "paddingLeft": 3
     }
-  ],
-  "display": {
-    "separator": " ",
-    "color": {
-      "output": "white"
-    },
-    "bar": {
-      "char": {
-        "elapsed": "■",
-        "total": "·"
-      },
-      "border": {
-        "left": "",
-        "right": ""
-      },
-      "width": 10
-    },
-    "percent": {
-      "type": 3
-    }
-  }
+  ]
 }

@@ -2,7 +2,7 @@
 
 CACHE_FOLDER="$HOME/.cache/catastrophic/hyprland-dotfiles"
 CACHE_FILE="$CACHE_FOLDER/current_wallpaper"
-DEFAULT_WALLPAPER="$HOME/.config/catastrophic/wallpapers/default.jpg"
+DEFAULT_WALLPAPER="$HOME/.config/catastrophic/wallpapers/mountain_range.jpg"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'

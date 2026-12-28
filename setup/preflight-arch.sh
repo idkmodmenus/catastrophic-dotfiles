@@ -12,6 +12,16 @@ if pacman -Qq pulseaudio &> /dev/null && ! pacman -Qq pipewire-pulse &> /dev/nul
     fi
 fi
 
+if pacman -Qq noctalia-qs &> /dev/null; then
+    if gum confirm "noctalia-qs is installed in place of quickshell. Replace it with quickshell (the bar and menus are made for it)?"; then
+        run_logged --title "Switching to quickshell..." sudo pacman -S --needed --noconfirm --ask 4 quickshell \
+            && info "quickshell installed." \
+            || warn "Could not replace noctalia-qs. The bar will run on it instead. See $LOG_FILE"
+    else
+        warn "Keeping noctalia-qs. Parts of the bar and menus may not work."
+    fi
+fi
+
 if command -v yay &> /dev/null; then
     AUR_HELPER=yay
 elif command -v paru &> /dev/null; then
