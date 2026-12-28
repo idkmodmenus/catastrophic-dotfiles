@@ -48,7 +48,14 @@ for app in catastrophic-dock catastrophic-statusbar; do
     sum="$(sha256sum "$shipped" | cut -d' ' -f1)"
     [ "$(cat "$stamp" 2> /dev/null)" = "$sum" ] && continue
     mkdir -p "$(dirname "$cfg")" "$(dirname "$stamp")"
-    if [ -s "$stamp" ] && [ -s "$cfg" ]; then echo "$sum" > "$stamp"; continue; fi
+    if [ -s "$stamp" ] && [ -s "$cfg" ]; then
+        if [ "$(sha256sum "$cfg" | cut -d' ' -f1)" = "$(cat "$stamp")" ]; then
+            cp "$shipped" "$cfg"
+            info "  ✓ $app: look updated"
+        fi
+        echo "$sum" > "$stamp"
+        continue
+    fi
     if [ -s "$cfg" ] && jq empty "$cfg" &> /dev/null; then
         cp -a "$cfg" "$cfg.bak" 2> /dev/null
         tmp="$(mktemp)"

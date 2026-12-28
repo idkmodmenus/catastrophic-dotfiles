@@ -1,5 +1,15 @@
 [
     {
+        "version": "2.26.4",
+        "date": "2026-12-28",
+        "title": "The same terminal everywhere",
+        "notes": [
+            "Installs next to KDE no longer end up with plain Konsole, Dolphin and Kate: kitty, Nautilus and GNOME Text Editor are the defaults, and an update repairs setups that got the wrong ones",
+            "Konsole now has the same font, colors, transparency and clean layout as kitty, and follows the wallpaper colors",
+            "An update also brings the mountain wallpaper and hides the bottom dock when those were never changed"
+        ]
+    },
+    {
         "version": "2.26.3",
         "date": "2026-12-28",
         "title": "Installs that always bring the full desktop",

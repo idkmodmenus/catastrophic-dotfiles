@@ -9,6 +9,10 @@ input_path = '~/.config/matugen/templates/kitty-colors.conf'
 output_path = '~/.config/kitty/colors-matugen.conf'
 post_hook = 'pkill -SIGUSR1 kitty || true'
 
+[templates.konsole]
+input_path = '~/.config/matugen/templates/konsole.colorscheme'
+output_path = '~/.local/share/konsole/Catastrophic.colorscheme'
+
 [templates.btop]
 input_path = '~/.config/matugen/templates/btop.theme'
 output_path = '~/.config/btop/themes/matugen.theme'
